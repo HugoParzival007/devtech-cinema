@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Sessões Disponíveis - DevTech Cinema</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <div id="navbar-container"></div>
+    <main class="container mt-4">
+        <h2>Sessões Disponíveis</h2>
+        <div id="sessoes-list" class="row">
+            </div>
+    </main>
+
+    <script src="js/storage.js"></script>
+    <script>
+      document.addEventListener('DOMContentLoaded', function() {
+        const sessoes = loadData('sessoes');
+        const filmes = loadData('filmes');
+        const salas = loadData('salas');
+        const sessoesList = document.getElementById('sessoes-list');
+
+        if (sessoes.length === 0) {
+            sessoesList.innerHTML = '<p class="text-muted">Nenhuma sessão cadastrada ainda.</p>';
+            return;
+        }
+
+        sessoes.forEach(sessao => {
+            // Encontra o filme e a sala correspondentes pelo ID
+            const filme = filmes.find(f => f.id == sessao.filmeId);
+            const sala = salas.find(s => s.id == sessao.salaId);
+
+            if (filme && sala) {
+                // Formata a data para um formato legível
+                const dataHora = new Date(sessao.dataHora).toLocaleString('pt-BR');
+
+                const sessaoCard = `
+                    <div class="col-md-4 mb-4">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title">${filme.titulo}</h5> <p class="card-text">
+                                    <strong>Sala:</strong> ${sala.nome} <br> <strong>Data e Hora:</strong> ${dataHora} <br> <strong>Preço:</strong> R$ ${sessao.preco.toFixed(2)} </p>
+                                <a href="venda-ingressos.html?sessaoId=${sessao.id}" class="btn btn-primary">Comprar Ingresso</a> </div>
+                        </div>
+                    </div>
+                `;
+                sessoesList.innerHTML += sessaoCard;
+            }
+        });
+    });
+    </script>
+    <script src="js/main.js"></script>
+</body>
+</html>
